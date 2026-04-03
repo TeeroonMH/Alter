@@ -1,0 +1,3 @@
+2026-04-03 01:07:46.465350: 'MyApp' object has no attribute 'filepath'
+2026-04-03 01:07:56.848848: 'MyApp' object has no attribute 'filepath'
+2026-04-03 01:17:02.382647: sizeHint(self): too many arguments

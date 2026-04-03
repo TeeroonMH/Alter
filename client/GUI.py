@@ -4,8 +4,8 @@ import file_operations as fo
 
 from PyQt6.QtWidgets import (
     QApplication, QLabel, QLineEdit, QListWidget,
-    QProgressBar, QPushButton, QVBoxLayout,
-    QWidget, QHBoxLayout, QStackedLayout
+    QProgressBar, QPushButton, QTextEdit, QVBoxLayout,
+    QWidget, QHBoxLayout, QStackedLayout, QFileDialog
 )
 from PyQt6.QtCore import Qt
 
@@ -60,6 +60,8 @@ class MyApp(QWidget):
         # Стартовая страница
         self.stack.setCurrentWidget(self.page_msg)
 
+        self.downloader = None
+
     # Страницы
 
     def create_send_page(self):
@@ -69,17 +71,26 @@ class MyApp(QWidget):
         top_layout = QHBoxLayout()
         form_layout = QVBoxLayout()
 
-        host = QLineEdit('0.0.0.0')
-        form_layout.addWidget(host, alignment=Qt.AlignmentFlag.AlignLeft)
+        self.host = QLineEdit('0.0.0.0')
+        form_layout.addWidget(self.host, alignment=Qt.AlignmentFlag.AlignLeft)
 
-        port = QLineEdit('9090')
-        form_layout.addWidget(port, alignment=Qt.AlignmentFlag.AlignLeft)
+        self.port = QLineEdit('9090')
+        form_layout.addWidget(self.port, alignment=Qt.AlignmentFlag.AlignLeft)
+
+        file_button = QPushButton("Choose File")
+        file_button.clicked.connect(self.attachfile)
+        form_layout.addWidget(file_button, alignment=Qt.AlignmentFlag.AlignLeft)
+        
+        self.line_fpath = QLineEdit()
+        self.line_fpath.setFixedSize(300,20)
+        form_layout.addWidget(self.line_fpath, alignment=Qt.AlignmentFlag.AlignLeft)
 
         refresh_button = QPushButton("Refresh")
         refresh_button.clicked.connect(self.RefreshClientsButoon)
         form_layout.addWidget(refresh_button, alignment=Qt.AlignmentFlag.AlignRight)
 
-        logList = QListWidget()
+        logList = QTextEdit()
+        logList.setReadOnly(True)
         top_layout.addWidget(logList)
 
         clientsList = QListWidget()
@@ -87,11 +98,11 @@ class MyApp(QWidget):
 
         progress_layout = QHBoxLayout()
 
-        progress_bar = QProgressBar()
-        progress_layout.addWidget(progress_bar)
+        self.progress_bar = QProgressBar()
+        progress_layout.addWidget(self.progress_bar)
 
-        progress_text = QLabel("...")
-        progress_layout.addWidget(progress_text, alignment=Qt.AlignmentFlag.AlignRight)
+        self.progress_text = QLabel("...")
+        progress_layout.addWidget(self.progress_text, alignment=Qt.AlignmentFlag.AlignRight)
 
         layout.addLayout(form_layout)
         form_layout.addLayout(top_layout)
@@ -126,10 +137,26 @@ class MyApp(QWidget):
     def RefreshClientsButoon(self):
         pass
 
-    def fo_send(self):
-        pass
+    def attachfile(self): ## file choose dialog 
+        self.file_path, _ = QFileDialog.getOpenFileName(self, "Choose file")
+        if self.file_path:
+            self.line_fpath.setText(self.file_path)
+        else:
+            self.line_fpath.setText("None")
+
+    def fo_send(self, data):
+
+        self.downloader = fo.Downloader(self.file_path, self.host.text(), self.port.text())
+        self.downloader.progress_updated.connect(self.update_progress)
+        self.downloader.start()  
+
+    def update_progress(self, data):
+        percent = int(data['downloaded'] / data['total'] * 100)
+        self.progress_text.setText(f"{data['downloaded']} / {data['total']}")
+        self.progress_bar.setValue(percent)
 
     def fo_get(self):
+        
         pass
 
 
